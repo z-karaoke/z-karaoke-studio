@@ -59,8 +59,19 @@ jobs:
           path: release/*.exe
           retention-days: 30
 
+      - name: Version
+        id: ver
+        shell: bash
+        run: echo "v=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
       - name: Publicar version
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.ver.outputs.v }}-build${{ github.run_number }}
+          name: Z Karaoke Studio ${{ steps.ver.outputs.v }} (compilación ${{ github.run_number }})
+          make_latest: true
+          body: |
+            Descarga **ZKaraokeStudio-Setup-${{ steps.ver.outputs.v }}.exe** y ejecútalo.
+            Si Windows muestra "Windows protegió tu PC": Más información → Ejecutar de todas formas.
           files: release/*.exe
